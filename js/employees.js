@@ -22,11 +22,12 @@ function empForm(id){
  <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:space-between"><span>${id?'<button type="button" class="d" id="del">Delete</button>':''}</span><span><button type="button" id="x">Cancel</button> <button class="p">Save</button></span></div></form>`);
  $('#x').onclick=close;$('#gen').onclick=()=>{$('#pw').value=Math.random().toString(36).slice(2,6)+Math.random().toString(36).slice(2,6).toUpperCase()+'#7';$('#pw').type='text'};
  $('#ph').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,200/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.8);$('#pv').innerHTML=`<img class="av" style="width:64px;height:64px" src="${photo}">`};i.src=r.result};r.readAsDataURL(f)};
- if(id)$('#del').onclick=()=>{if(confirm('Delete this person and their records?')){S.emps=S.emps.filter(x=>x.id!==id);Object.keys(S.att).forEach(k=>k.startsWith(id+'|')&&delete S.att[k]);S.pay=S.pay.filter(p=>p.empId!==id);save();close();render()}};
+ if(id)$('#del').onclick=()=>{if(confirm('Delete this person and their records?')){S.emps=S.emps.filter(x=>x.id!==id);Object.keys(S.att).forEach(k=>k.startsWith(id+'|')&&delete S.att[k]);S.pay=S.pay.filter(p=>p.empId!==id);save('Employee deleted');close();render()}};
  $('#f').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),o=id?e:{id:uid()};
-  const user=f.get('user').trim();if(S.emps.some(x=>x.user===user&&x.id!==o.id))return alert('That username is already taken.');
+  const user=f.get('user').trim();if(S.emps.some(x=>x.user===user&&x.id!==o.id))return toast('That username is already taken. Choose a different one.','err');
   Object.assign(o,{name:f.get('name').trim(),dob:f.get('dob'),join:f.get('join'),type:f.get('type'),pos:f.get('pos'),email:f.get('email'),phone:f.get('phone'),user,photo,bio:Object.fromEntries(BIO.map(b=>[b,f.has('b_'+b)]))});
   if(f.get('pass'))o.pass=await sha(f.get('pass'));
-  if(!id)S.emps.push(o);save();close();render();
-  if(f.get('pass')&&!id)alert('Saved. Share these credentials with the person:\nUsername: '+user+'\nPassword: '+f.get('pass')+'\n(Passwords are stored hashed and cannot be viewed again.)')}}
+  if(!id)S.emps.push(o);save(id?'Changes saved':'Employee added');close();render();
+  if(f.get('pass'))creds(user,f.get('pass'))}}
+function creds(u,p){open(`<h2 style="margin-top:0">Share these login details</h2><p class="sub">The password is stored hashed and cannot be shown again.</p><table><tr><th>Username</th><td>${H(u)}</td></tr><tr><th>Password</th><td>${H(p)}</td></tr></table><p style="text-align:right"><button id="cc">Copy</button> <button class="p" id="cd">Done</button></p>`);$('#cd').onclick=close;$('#cc').onclick=()=>{navigator.clipboard?navigator.clipboard.writeText('Username: '+u+'\nPassword: '+p).then(()=>toast('Login details copied'),()=>toast('Could not copy. Please copy them manually.','err')):toast('Copy is not available here.','err')}}
 window.__page=employees;employees();
